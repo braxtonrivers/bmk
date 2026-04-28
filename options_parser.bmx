@@ -71,10 +71,12 @@ Type TOptParser
 	Method ParseCompareExpr:TExpr()
 		Local expr:TExpr = ParseNotExpr()
 		Repeat
-			If token.tokType = TOK_LT Or token.tokType = TOK_GT Or token.tokType = TOK_EQ Then
+			If token.tokType = TOK_LT Or token.tokType = TOK_GT Or token.tokType = TOK_EQ ..
+				Or token.tokType = TOK_LTE Or token.tokType = TOK_GTE Or token.tokType = TOK_NEQ Then
+				Local op:Int = token.tokType
 				NextToke
 				Local rhs:TExpr = ParseNotExpr()
-				expr = New TBinaryCompareExpr.Create(token.tokType, expr, rhs)
+				expr = New TBinaryCompareExpr.Create(op, expr, rhs)
 			Else
 				Return expr
 			End If
@@ -152,9 +154,23 @@ Type TOptTokenizer
 			Else If char = Asc(")") Then
 				Return New TOptToken.Create(TOK_RPAREN, ")")
 			Else If char = Asc("<") Then
+				If Peek() = Asc("=") Then
+					pos :+ 1
+					Return New TOptToken.Create(TOK_LTE, "<=")
+				End If
 				Return New TOptToken.Create(TOK_LT, "<")
 			Else If char = Asc(">") Then
+				If Peek() = Asc("=") Then
+					pos :+ 1
+					Return New TOptToken.Create(TOK_GTE, ">=")
+				End If
 				Return New TOptToken.Create(TOK_GT, ">")
+			Else If char = Asc("!") Then
+				If Peek() = Asc("=") Then
+					pos :+ 1
+					Return New TOptToken.Create(TOK_NEQ, "!=")
+				End If
+				Throw "Unexpected character : !"
 			Else If char = Asc("=") Then
 				Return New TOptToken.Create(TOK_EQ, "=")
 			Else If IsAlphaNumeric(char) Then
@@ -193,7 +209,7 @@ Type TOptTokenizer
 	End Method
 	
 	Method IsAlphaNumeric:Int(char:Int)
-		Return (char >= Asc("A") And char <= Asc("Z")) Or (char >= Asc("a") And char <= Asc("z")) Or (char >= Asc("0") And char <= Asc("9")) Or char = Asc("_")
+		Return (char >= Asc("A") And char <= Asc("Z")) Or (char >= Asc("a") And char <= Asc("z")) Or (char >= Asc("0") And char <= Asc("9")) Or char = Asc("_") Or char = Asc(".")
 	End Method
 	
 	Method IsWhitespace:Int(char:Int)
@@ -270,6 +286,12 @@ Type TBinaryCompareExpr Extends TBinaryExpr
 				Return lhs.Eval() > rhs.Eval()
 			Case TOK_EQ
 				Return lhs.Eval() = rhs.Eval()
+			Case TOK_LTE
+				Return lhs.Eval() <= rhs.Eval()
+			Case TOK_GTE
+				Return lhs.Eval() >= rhs.Eval()
+			Case TOK_NEQ
+				Return lhs.Eval() <> rhs.Eval()
 		End Select
 	End Method
 	
@@ -326,3 +348,6 @@ Const TOK_EOL:Int = 6
 Const TOK_LT:Int = 7
 Const TOK_GT:Int = 8
 Const TOK_EQ:Int = 9
+Const TOK_LTE:Int = 10
+Const TOK_GTE:Int = 11
+Const TOK_NEQ:Int = 12
