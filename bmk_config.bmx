@@ -63,7 +63,7 @@ Global opt_gprof:Int
 Global opt_hi:Int
 Global opt_coverage:Int
 Global opt_no_auto_superstrict:Int
-GLobal opt_no_progress:Int
+Global opt_no_progress:Int
 
 Global opt_dumpbuild
 
