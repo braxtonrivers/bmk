@@ -94,7 +94,7 @@ Function ConfigureAndroidPaths()
 		Throw "g++ not found at '" + gppPath + "'"
 	End If
 
-	If Not FileType(RealPath(gccPath)) Then
+	If Not FileType(RealPath(arPath)) Then
 		Throw "ar not found at '" + arPath + "'"
 	End If
 	
@@ -265,7 +265,7 @@ Function ConfigureNXPaths()
 		Throw "g++ not found at '" + gppPath + "'"
 	End If
 
-	If Not FileType(RealPath(gccPath)) Then
+	If Not FileType(RealPath(arPath)) Then
 		Throw "ar not found at '" + arPath + "'"
 	End If
 	
