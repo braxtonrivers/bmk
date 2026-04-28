@@ -311,10 +311,35 @@ Type TValues
 		If obj Then
 			Return TInt(obj).value
 		End If
-		Return 0
+		' If the key looks like a number, parse it as a numeric literal.
+		' This enables expressions like ?gcc>=12 where "12" is not in the
+		' values map but should evaluate to the integer 12.
+		Return ParseVersionLiteral(key)
 	End Method
 	
 End Type
+
+' Parse a version string into a comparable integer.
+' Supports formats:
+'   "14"      -> 14       (major only)
+'   "14.2"    -> 1402     (major * 100 + minor)
+'   "14.2.1"  -> 140201   (major * 10000 + minor * 100 + patch)
+'   "0.158"   -> 158      (0 * 100 + 158) -- for bcc versions
+Function ParseVersionLiteral:Int(s:String)
+	If Not s Then Return 0
+	
+	Local parts:String[] = s.Split(".")
+	Select parts.length
+		Case 1
+			Return Int(parts[0])
+		Case 2
+			Return Int(parts[0]) * 100 + Int(parts[1])
+		Case 3
+			Return Int(parts[0]) * 10000 + Int(parts[1]) * 100 + Int(parts[2])
+		Default
+			Return 0
+	End Select
+End Function
 
 Const TOK_IDENT:Int = 0
 Const TOK_NOT:Int = 1
