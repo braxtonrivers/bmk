@@ -552,6 +552,7 @@ Function VersionInfo(gcc:String, cores:Int, xcode:String)
 	End If
 
 	s:+ " (cpu x" + cores + ")"
+	s:+ " [abi " + BMK_ABI_VERSION + "]"
 
 	Print s + "~n"
 End Function

@@ -4,6 +4,7 @@ Framework brl.filesystem
 
 Import "bmk_make.bmx"
 Import "bmk_zap.bmx"
+Import "bmk_build_config.bmx"
 
 ?MacOS
 Import BRL.RamStream
@@ -27,6 +28,14 @@ LoadOptions
 
 ' pre-init gcc version cache
 processor.GCCVersion()
+
+' Snapshot the parsed options into the build config object.
+' New code should read from buildConfig rather than the opt_xxx globals.
+buildConfig.SyncFromGlobals()
+
+If opt_verbose Then
+	Print buildConfig.ToString()
+End If
 
 CreateDir BlitzMaxPath()+"/tmp"
 
