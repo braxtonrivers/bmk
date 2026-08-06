@@ -814,6 +814,37 @@ Function SetCompilerValues()
 	compilerOptions.Add("nx", processor.Platform() = "nx")
 	compilerOptions.Add("nxarm64", processor.Platform() = "nx" And processor.CPU()="arm64")
 
+	' Tool version values for enhanced conditional directives.
+	' Enables expressions like ?gcc>=12, ?bcc>=0.158, ?bmk>=3.59
+	' Version encoding: major*100 + minor (e.g. "3.59" -> 359, "14.2" -> 1402)
+	' For full version: major*10000 + minor*100 + patch (e.g. "14.2.1" -> 140201)
+	compilerOptions.Add("bmk", ParseVersionLiteral(BMK_VERSION))
+
+	' GCC / Clang version from the cached version info
+	Local gccVer:String = processor.GCCVersion(True)
+	If gccVer Then
+		Local gccVerInt:Int = Int(gccVer)
+		' gccVer is already in the format major*10000+minor*100+patch
+		' Store the full version and a convenience major-only value
+		compilerOptions.Add("gcc_version", gccVerInt)
+		compilerOptions.Add("gcc", gccVerInt / 10000)
+		' Also provide clang as an alias if the compiler is clang
+		If processor.HasClang() Then
+			compilerOptions.Add("clang", gccVerInt / 10000)
+			compilerOptions.Add("clang_version", gccVerInt)
+		End If
+	End If
+
+	' BCC version -- parse from the bcc output string
+	' BCCVersion() returns "bcc" for NG or "BlitzMax" for legacy
+	Local bccStr:String = processor.BCCVersion()
+	If bccStr <> "BlitzMax" Then
+		' The actual version number is obtained from bcc -v output
+		' For now, expose the bmxng flag; full bcc version wiring
+		' requires bcc to output its numeric version
+		compilerOptions.Add("bcc", 1) ' Truthy: bcc is present
+	End If
+
 	Local userdefs:TUserDef[] = GetUserDefs()
 	If userdefs Then
 		For Local def:TUserDef = EachIn userdefs
