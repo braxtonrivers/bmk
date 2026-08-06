@@ -130,3 +130,73 @@ Function LogLine(s:String)
 	EndIf
 	Print s
 End Function
+
+' Build timer for tracking compile/link durations.
+' Usage:
+'   Local timer:TBuildTimer = New TBuildTimer
+'   timer.Start("compiling modules")
+'   ... do work ...
+'   timer.Stop()
+'   timer.PrintSummary()
+Type TBuildTimer
+
+	Field _phaseName:String
+	Field _startMs:Long
+	Field _phases:TList = New TList
+	
+	Method Start(phaseName:String)
+		_phaseName = phaseName
+		_startMs = MilliSecs()
+	End Method
+	
+	Method Stop:Long()
+		Local elapsed:Long = MilliSecs() - _startMs
+		_phases.AddLast(New TBuildPhase.Create(_phaseName, elapsed))
+		Return elapsed
+	End Method
+	
+	Method PrintSummary()
+		If opt_quiet Then Return
+		
+		Local total:Long = 0
+		For Local phase:TBuildPhase = EachIn _phases
+			total :+ phase.elapsedMs
+		Next
+		
+		If opt_verbose Then
+			LogLine("")
+			LogLine("Build timing:")
+			For Local phase:TBuildPhase = EachIn _phases
+				LogLine("  " + phase.name + ": " + FormatDuration(phase.elapsedMs))
+			Next
+			LogLine("  total: " + FormatDuration(total))
+		Else If total > 1000 Then
+			' Only show total if build took more than 1 second
+			LogLine("Build completed in " + FormatDuration(total))
+		End If
+	End Method
+
+End Type
+
+Type TBuildPhase
+	Field name:String
+	Field elapsedMs:Long
+	
+	Method Create:TBuildPhase(name:String, elapsedMs:Long)
+		Self.name = name
+		Self.elapsedMs = elapsedMs
+		Return Self
+	End Method
+End Type
+
+Function FormatDuration:String(ms:Long)
+	If ms < 1000 Then
+		Return ms + "ms"
+	Else If ms < 60000 Then
+		Return String(Float(ms) / 1000.0)[..4] + "s"
+	Else
+		Local mins:Int = Int(ms / 60000)
+		Local secs:Int = Int((ms Mod 60000) / 1000)
+		Return mins + "m " + secs + "s"
+	End If
+End Function
