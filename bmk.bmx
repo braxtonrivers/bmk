@@ -10,7 +10,11 @@ Import BRL.RamStream
 Incbin "macos.icns"
 ?
 
-If AppArgs.length<2 CmdError "Not enough parameters", True
+If AppArgs.length<2 Then
+	' Show usage without "command line error" when no params given (fixes #109)
+	Print Usage(True)
+	End
+End If
 
 Local cmd$=AppArgs[1],args$[]
 
@@ -116,6 +120,9 @@ Case "unzapmod"
 Case "ranlibdir"
 	RanlibDir args
 Case "-v"
+	' Reset GCC version cache so it picks up any configured compiler paths
+	' from custom.bmk (fixes #133: configured options not taken into account)
+	processor.GCCVersion(False, False, True)
 	VersionInfo(processor.GCCVersion(), GetCoreCount(), processor.XCodeVersion())
 Default
 	CmdError "Unknown operation '" + cmd.ToLower() + "'"
